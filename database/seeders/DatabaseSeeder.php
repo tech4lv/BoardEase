@@ -1,25 +1,24 @@
 <?php
-
 namespace Database\Seeders;
-
+use App\Models\Booking;
+use App\Models\Room;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
-    public function run(): void
-    {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
-    }
+ /**
+ * Seed the application's database.
+ */
+ public function run(): void
+ {
+ // 10 fake tenants (clients)
+ $users = User::factory(10)->create();
+ // 15 fake rooms
+ $rooms = Room::factory(15)->create();
+ // 40 fake bookings spread across those tenants and rooms
+ Booking::factory(40)
+ ->recycle($users)
+ ->recycle($rooms)
+ ->create();
+ }
 }
