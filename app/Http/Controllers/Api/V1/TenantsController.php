@@ -10,7 +10,7 @@ use App\Models\User;
 * Read-only view of the users who have made bookings (the "tenants").
 */
 
-class TenantsController extends Controller
+class TenantsController extends APIController
 {
  /**
  * GET /api/v1/tenants
@@ -18,14 +18,20 @@ class TenantsController extends Controller
  */
     public function index()
     {
+        if ($this->include('bookings')) {
+         return UserResource::collection(User::with('bookings')->has('bookings')->paginate());
+        }
         return UserResource::collection(User::has('bookings')->paginate());
     }
  /**
  * GET /api/v1/tenants/{tenant}
- * Returns one tenant (route model binding loads the User).
+ * Returns one tenant. ?include=bookings also loads the tenant's bookings.
  */
     public function show(User $tenant)
     {
+        if ($this->include('bookings')) {
+            return new UserResource($tenant->load('bookings'));
+        }
         return new UserResource($tenant);
     }
 }

@@ -51,13 +51,18 @@ public function toArray(Request $request): array
                 ],
                 'links' => [
                     'self' => route('rooms.show', ['room' => $this->room_id]),
-           ],
+                  ],
              ],
         ],
-    // Link to this booking
-     'links' => [
-         'self' => route('bookings.show', ['booking' => $this->id]),
+        // The related objects, present only when requested with ?include=tenant,room
+        'includes' => [
+            'tenant' => new UserResource($this->whenLoaded('tenant')),
+            'room' => new RoomResource($this->whenLoaded('room')),
          ],
-     ];
-     }
+        // Link to this booking
+            'links' => [
+               'self' => route('bookings.show', ['booking' => $this->id]),
+            ],
+         ];
+    }
 }

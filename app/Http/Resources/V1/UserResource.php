@@ -26,6 +26,8 @@ class UserResource extends JsonResource
                     'updatedAt' => $this->updated_at,
                 ]),
             ],
+            // The user's bookings, present only when requested with ?include=bookings
+            'includes' => BookingResource::collection($this->whenLoaded('bookings')),
             // Link to this user
             'links' => [
                 'self' => route('tenants.show', ['tenant' => $this->id]),

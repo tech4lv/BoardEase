@@ -10,7 +10,7 @@ use App\Models\Room;
  * Rooms of the boarding house. Read-only for now; Step 24 adds create, update and delete.
  */
 
-class RoomController extends Controller
+class RoomController extends APIController
 {
     /**
      * GET /api/v1/rooms
