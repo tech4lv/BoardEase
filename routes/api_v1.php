@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BookingController;
+use App\Http\Controllers\Api\V1\RoomController;
+use App\Http\Controllers\Api\V1\TenantsController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -20,4 +22,8 @@ Route::middleware('auth:api')->group(function () {
     });
 
     Route::apiResource('bookings', BookingController::class)->only(['index', 'show']);
+
+    // Tenants and rooms are read only for now: list and show
+    Route::apiResource('tenants', TenantsController::class)->only(['index', 'show']);
+    Route::apiResource('rooms', RoomController::class)->only(['index', 'show']);
 });

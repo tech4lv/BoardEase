@@ -24,24 +24,34 @@ public function toArray(Request $request): array
         // The booking's own fields, renamed to camelCase for the client
         'attributes' => [
             'moveInDate' => $this->move_in_date?->format('Y-m-d'),
-            'notes' => $this->notes,
+            // Shown on the detail page only: hidden on the list endpoints
+            'notes' => $this->when(
+                ! $request->routeIs(['bookings.index', 'users.bookings.index']),
+                $this->notes
+            ),
             'status' => $this->status,
             'createdAt' => $this->created_at,
             'updatedAt' => $this->updated_at,
         ],
-        // Related objects: only their ids for now
+        // Related objects: their ids plus a link to their own endpoint
         'relationships' => [
              'tenant' => [
                 'data' => [
                     'type' => 'user',
                      'id' => $this->user_id,
                 ],
+                'links' => [
+                     'self' => route('tenants.show', ['tenant' => $this->user_id]),
+                ]
              ],
             'room' => [
               'data' => [
                 'type' => 'room',
                  'id' => $this->room_id,
                 ],
+                'links' => [
+                    'self' => route('rooms.show', ['room' => $this->room_id]),
+           ],
              ],
         ],
     // Link to this booking
