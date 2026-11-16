@@ -18,6 +18,6 @@ Route::middleware('auth:api')->group(function () {
         Route::get('me', [AuthController::class, 'me']);
         Route::post('refresh', [AuthController::class, 'refresh']);
     });
-// GET /api/v1/bookings -> BookingController@index
-    Route::apiResource('bookings', BookingController::class)->only(['index']);
+
+    Route::apiResource('bookings', BookingController::class)->only(['index', 'show']);
 });
