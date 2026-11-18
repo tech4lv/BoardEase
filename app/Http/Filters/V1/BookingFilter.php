@@ -7,6 +7,13 @@ namespace App\Http\Filters\V1;
 */
 class BookingFilter extends QueryFilter
 {
+    // The columns clients may sort bookings by
+ protected array $sortable = [
+ 'status',
+ 'moveInDate' => 'move_in_date',
+ 'createdAt' => 'created_at',
+ 'updatedAt' => 'updated_at',
+ ];
 
  // ?status=pending or ?status=pending,approved
  public function status($value)

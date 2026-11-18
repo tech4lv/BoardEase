@@ -5,6 +5,14 @@ namespace App\Http\Filters\V1;
 */
 class TenantFilter extends QueryFilter
 {
+    // The columns clients may sort users by
+ protected array $sortable = [
+ 'name',
+ 'email',
+ 'createdAt' => 'created_at',
+ 'updatedAt' => 'updated_at',
+ ];
+ 
  // ?id=1,2,3 (one or several ids)
  public function id($value)
  {

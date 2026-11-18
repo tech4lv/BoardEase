@@ -5,6 +5,16 @@ namespace App\Http\Filters\V1;
 */
 class RoomFilter extends QueryFilter
 {
+    // The columns clients may sort rooms by
+ protected array $sortable = [
+ 'status',
+ 'type',
+ 'capacity',
+ 'roomNumber' => 'room_number',
+ 'monthlyRate' => 'monthly_rate',
+ 'createdAt' => 'created_at',
+ ];
+
  // ?status=available or ?status=available,maintenance
  public function status($value)
  {
