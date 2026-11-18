@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Filters\V1\BookingFilter;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\BookingResource;
 use App\Models\Booking;
@@ -10,23 +11,15 @@ class BookingController extends APIController
 {
     /**
      * GET /api/v1/bookings
-     * Returns the bookings 15 per page. ?include=tenant,room loads the related data.
+     * Applies the filters from the URL (?status=pending, ?room=3, ?include=tenant ...)
      */
 
- public function index()
- {
-    $query = Booking::query();
-    
-    if ($this->include('tenant')) {
-        $query->with('tenant');
+    public function index(BookingFilter $filters)
+    {
+        return BookingResource::collection(
+            Booking::filter($filters)->paginate()
+        );
     }
-
-    if ($this->include('room')) {
-        $query->with('room');
-    }
-
-    return BookingResource::collection($query->paginate());
- }
 
  /**
  * GET /api/v1/bookings/{booking}
