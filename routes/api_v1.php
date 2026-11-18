@@ -21,7 +21,7 @@ Route::middleware('auth:api')->group(function () {
         Route::post('refresh', [AuthController::class, 'refresh']);
     });
 
-    Route::apiResource('bookings', BookingController::class)->only(['index', 'show']);
+    Route::apiResource('bookings', BookingController::class)->only(['index', 'show','store']);
 
     // Tenants and rooms are read only for now: list and show
     Route::apiResource('tenants', TenantsController::class)->only(['index', 'show']);

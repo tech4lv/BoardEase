@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Filters\V1\BookingFilter;
-use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\StoreBookingRequest;
 use App\Http\Resources\V1\BookingResource;
 use App\Models\Booking;
 
@@ -18,6 +18,17 @@ class BookingController extends APIController
     {
         return BookingResource::collection(
             Booking::filter($filters)->paginate()
+        );
+    }
+
+    /**
+ * POST /api/v1/bookings
+ * Creates a booking from the validated JSON:API body (201 Created).
+ */
+    public function store(StoreBookingRequest $request)
+    {
+        return new BookingResource(
+            Booking::create($request->mappedAttributes())
         );
     }
 

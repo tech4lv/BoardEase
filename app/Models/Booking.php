@@ -19,6 +19,11 @@ class Booking extends Model
 
     use HasFactory;
 
+    // Default values for new bookings (used when the client does not send a status)
+    protected $attributes = [
+        'status' => 'pending',
+    ];
+
     protected function casts(): array
     {
         return [
