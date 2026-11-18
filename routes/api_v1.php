@@ -23,6 +23,9 @@ Route::middleware('auth:api')->group(function () {
 
     Route::apiResource('bookings', BookingController::class)->only(['index', 'show', 'store','destroy']);
 
+    // PUT replaces the whole booking (our own method name: replace)
+    Route::put('bookings/{booking}', [BookingController::class, 'replace']);
+
     // Tenants and rooms are read only for now: list and show
     Route::apiResource('tenants', TenantsController::class)->only(['index', 'show']);
     Route::apiResource('rooms', RoomController::class)->only(['index', 'show']);

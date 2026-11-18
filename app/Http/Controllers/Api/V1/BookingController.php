@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Filters\V1\BookingFilter;
+use App\Http\Requests\Api\V1\ReplaceBookingRequest;
 use App\Http\Requests\Api\V1\StoreBookingRequest;
 use App\Http\Resources\V1\BookingResource;
 use App\Models\Booking;
@@ -57,8 +58,19 @@ class BookingController extends APIController
  public function destroy(Booking $booking)
  {
     $booking->delete();
-    
+
     return $this->ok('Booking successfully deleted');
+ }
+
+ /**
+ * PUT /api/v1/bookings/{booking}
+ * Replaces the whole booking: every field must be sent.
+ */
+ public function replace(ReplaceBookingRequest $request, Booking $booking)
+ {
+    $booking->update($request->mappedAttributes());
+    
+    return new BookingResource($booking);
  }
 
 }
