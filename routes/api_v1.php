@@ -4,7 +4,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BookingController;
 use App\Http\Controllers\Api\V1\RoomController;
 use App\Http\Controllers\Api\V1\TenantsController;
-
+use App\Http\Controllers\Api\V1\UserBookingsController;
 use Illuminate\Support\Facades\Route;
 
 // Public routes: no token needed
@@ -26,4 +26,7 @@ Route::middleware('auth:api')->group(function () {
     // Tenants and rooms are read only for now: list and show
     Route::apiResource('tenants', TenantsController::class)->only(['index', 'show']);
     Route::apiResource('rooms', RoomController::class)->only(['index', 'show']);
+
+    // Bookings of one user: GET /users/{user}/bookings
+    Route::apiResource('users.bookings', UserBookingsController::class)->only(['index']);
 });
