@@ -50,4 +50,15 @@ class BookingController extends APIController
     return new BookingResource($booking);
  }
 
+ /**
+ * DELETE /api/v1/bookings/{booking}
+ * Deletes the booking. A missing booking returns 404 automatically.
+ */
+ public function destroy(Booking $booking)
+ {
+    $booking->delete();
+    
+    return $this->ok('Booking successfully deleted');
+ }
+
 }
