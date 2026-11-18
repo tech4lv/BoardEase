@@ -29,9 +29,14 @@ class BookingController extends APIController
  */
     public function store(StoreBookingRequest $request)
     {
-        return new BookingResource(
-            Booking::create($request->mappedAttributes())
-        );
+        // Ask BookingPolicy::store() (checks the ability stored in the token)
+        if ($this->isAble('store', Booking::class)) {
+            return new BookingResource(
+                Booking::create($request->mappedAttributes())
+            );
+        }
+        
+        return $this->notAuthorized('You are not authorized to create that resource.');
     }
 
  /**
@@ -96,7 +101,7 @@ class BookingController extends APIController
             
             return new BookingResource($booking);
         }
-        
+
         return $this->notAuthorized('You are not authorized to update that resource.');
     }
 

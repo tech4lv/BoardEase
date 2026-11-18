@@ -20,5 +20,19 @@ class DatabaseSeeder extends Seeder
  ->recycle($users)
  ->recycle($rooms)
  ->create();
+
+ // The boarding house admin account used to test the admin abilities
+ User::create([
+ 'name' => 'BoardEase Admin',
+ 'email' => 'admin@boardease.com',
+ 'password' => bcrypt('password'),
+ 'is_admin' => true,
+ ]);
+ // A known client (tenant) account for testing
+ User::create([
+ 'name' => 'Juan Dela Cruz',
+ 'email' => 'client@boardease.com',
+ 'password' => bcrypt('password'),
+ ]);
  }
 }
