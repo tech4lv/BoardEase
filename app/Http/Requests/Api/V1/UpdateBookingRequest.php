@@ -1,25 +1,25 @@
 <?php
 namespace App\Http\Requests\Api\V1;
-use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
-class UpdateBookingRequest extends FormRequest
+/**
+* Validates the body of PATCH /bookings/{booking}: only the fields sent are checked.
+*/
+class UpdateBookingRequest extends BaseBookingRequest
 {
- /**
- * Determine if the user is authorized to make this request.
- */
  public function authorize(): bool
  {
- return false;
+ return true;
  }
  /**
- * Get the validation rules that apply to the request.
- *
- * @return array<string, ValidationRule|array<mixed>|string>
+ * "sometimes" means: validate this field only if it was sent.
  */
  public function rules(): array
  {
  return [
- //
+ 'data.attributes.moveInDate' => 'sometimes|date',
+ 'data.attributes.notes' => 'sometimes|string',
+ 'data.attributes.status' => 'sometimes|string|in:' . self::STATUSES,
+ 'data.relationships.tenant.data.id' => 'sometimes|integer|exists:users,id',
+ 'data.relationships.room.data.id' => 'sometimes|integer|exists:rooms,id',
  ];
  }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Filters\V1\BookingFilter;
 use App\Http\Requests\Api\V1\ReplaceBookingRequest;
 use App\Http\Requests\Api\V1\StoreBookingRequest;
+use App\Http\Requests\Api\V1\UpdateBookingRequest;
 use App\Http\Resources\V1\BookingResource;
 use App\Models\Booking;
 
@@ -67,6 +68,17 @@ class BookingController extends APIController
  * Replaces the whole booking: every field must be sent.
  */
  public function replace(ReplaceBookingRequest $request, Booking $booking)
+ {
+    $booking->update($request->mappedAttributes());
+    
+    return new BookingResource($booking);
+ }
+
+ /**
+ * PATCH /api/v1/bookings/{booking}
+ * Updates only the fields that were sent.
+ */
+ public function update(UpdateBookingRequest $request, Booking $booking)
  {
     $booking->update($request->mappedAttributes());
     
