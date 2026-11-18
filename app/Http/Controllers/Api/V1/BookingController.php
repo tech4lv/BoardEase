@@ -58,9 +58,14 @@ class BookingController extends APIController
  */
  public function destroy(Booking $booking)
  {
-    $booking->delete();
-
-    return $this->ok('Booking successfully deleted');
+    // Ask BookingPolicy::delete()
+    if ($this->isAble('delete', $booking)) {
+        $booking->delete();
+    
+        return $this->ok('Booking successfully deleted');
+    }
+    
+    return $this->notAuthorized('You are not authorized to delete that resource.');
  }
 
  /**
@@ -69,9 +74,14 @@ class BookingController extends APIController
  */
  public function replace(ReplaceBookingRequest $request, Booking $booking)
  {
-    $booking->update($request->mappedAttributes());
+    // Ask BookingPolicy::replace()
+    if ($this->isAble('replace', $booking)) {
+        $booking->update($request->mappedAttributes());
     
-    return new BookingResource($booking);
+        return new BookingResource($booking);
+    }
+        
+    return $this->notAuthorized('You are not authorized to replace that resource.');
  }
 
  /**
@@ -80,9 +90,14 @@ class BookingController extends APIController
  */
  public function update(UpdateBookingRequest $request, Booking $booking)
  {
-    $booking->update($request->mappedAttributes());
-    
-    return new BookingResource($booking);
- }
+        // Ask BookingPolicy::update()
+        if ($this->isAble('update', $booking)) {
+            $booking->update($request->mappedAttributes());
+            
+            return new BookingResource($booking);
+        }
+        
+        return $this->notAuthorized('You are not authorized to update that resource.');
+    }
 
 }
