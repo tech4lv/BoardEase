@@ -17,6 +17,16 @@ final class Abilities
  public const ReplaceBooking = 'booking:replace';
  public const DeleteBooking = 'booking:delete';
  public const DeleteOwnBooking = 'booking:own:delete';
+ // Payment abilities
+ public const ViewPayment = 'payment:view';
+ public const ViewOwnPayment = 'payment:own:view';
+ public const CreatePayment = 'payment:create';
+ public const CreateOwnPayment = 'payment:own:create';
+ public const UpdatePayment = 'payment:update';
+ public const UpdateOwnPayment = 'payment:own:update';
+ public const ReplacePayment = 'payment:replace';
+ public const DeletePayment = 'payment:delete';
+ public const DeleteOwnPayment = 'payment:own:delete';
  // Room management abilities (admin only)
  public const CreateRoom = 'room:create';
  public const UpdateRoom = 'room:update';
@@ -51,14 +61,23 @@ final class Abilities
  self::UpdateRoom,
  self::ReplaceRoom,
  self::DeleteRoom,
+ self::ViewPayment,
+ self::CreatePayment,
+ self::UpdatePayment,
+ self::ReplacePayment,
+ self::DeletePayment,
  ];
  }
- // Clients (tenants) may only act on their own bookings
+ // Clients (tenants) may only act on their own bookings and payments
  return [
  self::ViewOwnBooking,
  self::CreateOwnBooking,
  self::UpdateOwnBooking,
  self::DeleteOwnBooking,
+ self::ViewOwnPayment,
+ self::CreateOwnPayment,
+ self::UpdateOwnPayment,
+ self::DeleteOwnPayment,
  ];
  }
 }

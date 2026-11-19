@@ -1,6 +1,7 @@
 <?php
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BookingController;
+use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\RoomController;
 use App\Http\Controllers\Api\V1\TenantsController;
 use App\Http\Controllers\Api\V1\UserBookingsController;
@@ -26,8 +27,11 @@ Route::middleware('auth:api')->group(function () {
  Route::patch('bookings/{booking}', [BookingController::class, 'update']);
  // Tenants are read only: list and show
  Route::apiResource('tenants', TenantsController::class)->only(['index', 'show']);
- // Rooms: everyone may list and show, only the admin may create, replace, update and
-delete
+ // Payments: clients manage their own, the admin manages and verifies all
+ Route::apiResource('payments', PaymentController::class)->except(['update']);
+ Route::put('payments/{payment}', [PaymentController::class, 'replace']);
+ Route::patch('payments/{payment}', [PaymentController::class, 'update']);
+ // Rooms: everyone may list and show, only the admin may create, replace, update and delete
  Route::apiResource('rooms', RoomController::class)->except(['update']);
  Route::put('rooms/{room}', [RoomController::class, 'replace']);
  Route::patch('rooms/{room}', [RoomController::class, 'update']);

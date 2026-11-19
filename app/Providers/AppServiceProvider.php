@@ -1,9 +1,11 @@
 <?php
 namespace App\Providers;
 use App\Models\Booking;
+use App\Models\Payment;
 use App\Models\Room;
 use App\Models\User;
 use App\Policies\V1\BookingPolicy;
+use App\Policies\V1\PaymentPolicy;
 use App\Policies\V1\RoomPolicy;
 use App\Policies\V1\UserPolicy;
 use Illuminate\Support\Facades\Gate;
@@ -28,5 +30,7 @@ class AppServiceProvider extends ServiceProvider
  Gate::policy(User::class, UserPolicy::class);
  // Room models are protected by RoomPolicy
  Gate::policy(Room::class, RoomPolicy::class);
+ // Payment models are protected by PaymentPolicy
+ Gate::policy(Payment::class, PaymentPolicy::class);
  }
 }

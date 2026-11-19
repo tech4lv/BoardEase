@@ -1,6 +1,7 @@
 <?php
 namespace Database\Seeders;
 use App\Models\Booking;
+use App\Models\Payment;
 use App\Models\Room;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -20,7 +21,6 @@ class DatabaseSeeder extends Seeder
  ->recycle($users)
  ->recycle($rooms)
  ->create();
-
  // The boarding house admin account used to test the admin abilities
  User::create([
  'name' => 'BoardEase Admin',
@@ -28,19 +28,22 @@ class DatabaseSeeder extends Seeder
  'password' => bcrypt('password'),
  'is_admin' => true,
  ]);
-
- 
  // A known client (tenant) account for testing, with 3 bookings of their own
  $client = User::create([
  'name' => 'Juan Dela Cruz',
  'email' => 'client@boardease.com',
  'password' => bcrypt('password'),
  ]);
-
- Booking::factory(3)
+ $clientBookings = Booking::factory(3)
  ->for($client, 'tenant')
  ->recycle($rooms)
+ ->create(['status' => 'approved']);
+ // 30 fake payments for the fake bookings, plus 2 for each of Juan's bookings
+ Payment::factory(30)
+ ->recycle(Booking::where('user_id', '!=', $client->id)->get())
  ->create();
- 
+ foreach ($clientBookings as $booking) {
+ Payment::factory(2)->for($booking)->create();
+ }
  }
 }
