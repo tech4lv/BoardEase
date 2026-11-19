@@ -23,8 +23,7 @@ include=booking
  $query = Payment::filter($filters);
  // Clients without the broad view ability only see payments for their own bookings
  if (! request()->user()->tokenCan(Abilities::ViewPayment)) {
- $query->whereHas('booking', fn ($booking) => $booking->where('user_id', request()-
->user()->id));
+ $query->whereHas('booking', fn ($booking) => $booking->where('user_id', request()->user()->id));
  }
  return PaymentResource::collection($query->paginate());
  }
