@@ -17,6 +17,12 @@ class StoreBookingRequest extends BaseBookingRequest
  {
  return true;
  }
+
+ /**
+ * Validation rules for creating a booking (deny by default).
+ * Null-safe (?->) so Scribe can read the rules while no user is logged in.
+ */
+
  public function rules(): array
  {
     // Where the tenant id comes from: the body on /bookings,
@@ -25,14 +31,18 @@ class StoreBookingRequest extends BaseBookingRequest
  ? 'data.relationships.tenant.data.id'
  : 'user';
 
+ $user = $this->user();
+ $tenantRule = 'required|integer|exists:users,id';
+
  $rules = [
  'data' => 'required|array',
  'data.attributes' => 'required|array',
  'data.attributes.moveInDate' => 'required|date',
  'data.attributes.notes' => 'required|string',
- // Optional: a new booking is "pending" when no status is sent
- 'data.attributes.status' => 'sometimes|string|in:' . self::STATUSES,
- $tenantIdAttr => 'required|integer|exists:users,id',
+// Default: a new booking always starts as "pending"
+ 'data.attributes.status' => 'sometimes|string|in:pending',
+ // Default: the tenant must be the logged-in user
+ $tenantIdAttr => $user ? $tenantRule . '|size:' . $user->id : $tenantRule,
  // Only rooms whose status is "available" can be booked
  'data.relationships.room.data.id' => [
  'required',
@@ -40,13 +50,10 @@ class StoreBookingRequest extends BaseBookingRequest
  Rule::exists('rooms', 'id')->where('status', 'available'),
  ],
  ];
-    // A client who may only create their own bookings must be the tenant
- // (size:12 means the id must equal 12, the logged-in user's id)
- // and cannot choose the status: a new booking always starts as "pending".
- $user = $this->user();
- if ($user->tokenCan(Abilities::CreateOwnBooking)) {
- $rules[$tenantIdAttr] .= '|size:' . $user->id;
- $rules['data.attributes.status'] = 'sometimes|string|in:pending';
+    // Only the broad ability (admin) lifts both restrictions
+ if ($user?->tokenCan(Abilities::CreateBooking)) {
+ $rules[$tenantIdAttr] = $tenantRule;
+ $rules['data.attributes.status'] = 'sometimes|string|in:' . self::STATUSES;
  }
  return $rules;
 

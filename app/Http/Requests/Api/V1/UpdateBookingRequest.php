@@ -1,6 +1,5 @@
 <?php
 namespace App\Http\Requests\Api\V1;
-
 use App\Permissions\V1\Abilities;
 /**
 * Validates the body of PATCH /bookings/{booking}: only the fields sent are checked.
@@ -12,6 +11,7 @@ class UpdateBookingRequest extends BaseBookingRequest
  return true;
  }
  /**
+ * Validation rules for updating a booking (deny by default).
  * "sometimes" means: validate this field only if it was sent.
  */
  public function rules(): array
@@ -19,18 +19,17 @@ class UpdateBookingRequest extends BaseBookingRequest
  $rules = [
  'data.attributes.moveInDate' => 'sometimes|date',
  'data.attributes.notes' => 'sometimes|string',
- 'data.attributes.status' => 'sometimes|string|in:' . self::STATUSES,
- 'data.relationships.tenant.data.id' => 'sometimes|integer|exists:users,id',
+ // Default: a client may only cancel
+ 'data.attributes.status' => 'sometimes|string|in:cancelled',
+ // Default: nobody may move the booking to another tenant
+ 'data.relationships.tenant.data.id' => 'prohibited',
  'data.relationships.room.data.id' => 'sometimes|integer|exists:rooms,id',
  ];
-
- // A client who may only update their own bookings cannot move the booking
- // to another tenant, and may only change the status to "cancelled".
- if ($this->user()->tokenCan(Abilities::UpdateOwnBooking)) {
- $rules['data.relationships.tenant.data.id'] = 'prohibited';
- $rules['data.attributes.status'] = 'sometimes|string|in:cancelled';
+ // Only the broad ability (admin) lifts the restrictions
+ if ($this->user()?->tokenCan(Abilities::UpdateBooking)) {
+ $rules['data.relationships.tenant.data.id'] = 'sometimes|integer|exists:users,id';
+ $rules['data.attributes.status'] = 'sometimes|string|in:' . self::STATUSES;
  }
  return $rules;
- 
  }
 }
