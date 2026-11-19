@@ -7,11 +7,23 @@ use App\Models\User;
 use App\Traits\ApiResponses;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+/**
+* @group Authentication
+*
+* Register, log in, refresh and revoke JWT tokens. Send the token as "Authorization: Bearer
+{token}".
+*/
 class AuthController extends Controller
 {
  // Gives this controller the ok(), success() and error() response helpers
  use ApiResponses;
- // Registration: creates a client (tenant) account and logs the user in immediately
+ /**
+ * Register a client account
+ *
+ * Creates a client (tenant) account and logs the user in immediately.
+ *
+ * @unauthenticated
+ */
  public function register(RegisterUserRequest $request)
  {
  // Create the user. The password is hashed (bcrypt) before it is stored.
@@ -24,7 +36,13 @@ class AuthController extends Controller
  $token = Auth::guard('api')->login($user);
  return $this->ok('Registered successfully', $this->formatToken($token));
  }
- // Login: checks the credentials and returns a token when they are correct
+ /**
+ * Log in
+ *
+ * Checks the credentials and returns a JWT when they are correct.
+ *
+ * @unauthenticated
+ */
  public function login(LoginUserRequest $request)
  {
  $credentials = $request->only('email', 'password');
@@ -54,7 +72,7 @@ class AuthController extends Controller
  // refresh() blacklists the current token and returns a brand-new one
  public function refresh()
  {
- return $this->ok('Token refreshed', $this->formatToken(Auth::guard('api')->refresh()));
+ return $this->ok('Token refreshed', $this->formatToken(Auth::guard('api')-> refresh()));
  }
  // Logout: blacklists the current token so it can never be used again
  public function logout()

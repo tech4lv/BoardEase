@@ -22,4 +22,36 @@ class StoreRoomRequest extends BaseRoomRequest
  'data.attributes.description' => 'nullable|string',
  ];
  }
+ /**
+ * Descriptions and examples shown in the Scribe documentation.
+ */
+ public function bodyParameters(): array
+ {
+ return [
+ 'data.attributes.roomNumber' => [
+ 'description' => 'A unique room number.',
+ 'example' => 'A-101',
+ ],
+ 'data.attributes.type' => [
+ 'description' => 'single, double or shared.',
+ 'example' => 'single',
+ ],
+ 'data.attributes.capacity' => [
+ 'description' => 'Number of tenants the room fits.',
+ 'example' => 1,
+ ],
+ 'data.attributes.monthlyRate' => [
+ 'description' => 'Monthly rent in pesos.',
+ 'example' => 3500,
+ ],
+ 'data.attributes.status' => [
+ 'description' => 'available, occupied or maintenance.',
+ 'example' => 'available',
+ ],
+ 'data.attributes.description' => [
+ 'description' => 'Optional description.',
+ 'example' => 'Near the window',
+ ],
+ ];
+ }
 }

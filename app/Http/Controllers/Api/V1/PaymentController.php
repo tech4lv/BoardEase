@@ -8,22 +8,36 @@ use App\Http\Resources\V1\PaymentResource;
 use App\Models\Payment;
 use App\Permissions\V1\Abilities;
 /**
-* Rent payments. A tenant submits payments for their own bookings;
-* the admin verifies or rejects them and may manage every payment.
+* @group Payments
+*
+* Rent payments. A client submits payments for their own bookings and may edit or delete them
+while pending; the admin verifies or rejects them and manages every payment.
 */
 class PaymentController extends APIController
 {
  /**
+ * List payments
+ *
  * GET /api/v1/payments
  * Filters: ?status=pending, ?method=gcash, ?booking=7, ?paidOn=..., ?sort=-paidOn, ?
 include=booking
+ *
+ * @queryParam status string Filter by status (pending, verified, rejected). Example:
+pending
+ * @queryParam method string Filter by method (cash, gcash, bank_transfer). Example: gcash
+ * @queryParam booking string Filter by booking id. Example: 41
+ * @queryParam paidOn string A date, or a range as from,to. Example: 2026-11-01,2026-11-30
+ * @queryParam sort string Sort by amount, status, paidOn, createdAt or updatedAt.
+Example: -paidOn
+ * @queryParam include string Include related data: booking. Example: booking
+ * @queryParam page integer The page number. Example: 1
  */
  public function index(PaymentFilter $filters)
  {
  $query = Payment::filter($filters);
  // Clients without the broad view ability only see payments for their own bookings
  if (! request()->user()->tokenCan(Abilities::ViewPayment)) {
- $query->whereHas('booking', fn ($booking) => $booking->where('user_id', request()->user()->id));
+ $query->whereHas('booking', fn ($booking) => $booking->where('user_id', request()-> user()->id));
  }
  return PaymentResource::collection($query->paginate());
  }

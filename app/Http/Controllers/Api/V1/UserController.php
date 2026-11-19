@@ -7,13 +7,21 @@ use App\Http\Requests\Api\V1\UpdateUserRequest;
 use App\Http\Resources\V1\UserResource;
 use App\Models\User;
 /**
-* User management for the admin: list, create, show, replace, update and delete users.
+* @group Users
+*
+* User management (admin only): create, list, replace, update and delete admin and client
+accounts.
 */
 class UserController extends APIController
 {
  /**
+ * List users
+ *
  * GET /api/v1/users
  * Lists every user (admins and clients), with the filters and sorting from the URL.
+ *
+ * @queryParam name string Filter by name. Use * as a wildcard. Example: *Admin*
+ * @queryParam sort string Sort by name, email or createdAt. Example: -createdAt
  */
  public function index(TenantFilter $filters)
  {
@@ -45,7 +53,7 @@ class UserController extends APIController
  return $this->notAuthorized('You are not authorized to view that resource.');
  }
  if ($this->include('bookings')) {
-    return new UserResource($user->load('bookings'));
+ return new UserResource($user->load('bookings'));
  }
  return new UserResource($user);
  }

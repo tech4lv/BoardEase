@@ -7,14 +7,29 @@ use App\Http\Requests\Api\V1\UpdateRoomRequest;
 use App\Http\Resources\V1\RoomResource;
 use App\Models\Room;
 /**
-* Rooms of the boarding house. Everyone may browse rooms; only the admin may change them.
+* @group Rooms
+*
+* Rooms of the boarding house. Everyone may browse rooms; only the admin may create, replace,
+update and delete them.
 */
 class RoomController extends APIController
 {
  /**
+ * List rooms
+ *
  * GET /api/v1/rooms
  * Applies the filters from the URL (?status=available, ?type=single, ?
 monthlyRate=2500,4000 ...)
+ *
+ * @queryParam status string Filter by status (available, occupied, maintenance). Example:
+available
+ * @queryParam type string Filter by type (single, double, shared). Example: single,double
+ * @queryParam roomNumber string Filter by room number. Use * as a wildcard. Example: R-1*
+ * @queryParam monthlyRate string An exact rate, or a range as min,max. Example: 2500,4000
+ * @queryParam capacity integer Minimum capacity. Example: 2
+ * @queryParam sort string Sort by roomNumber, monthlyRate, capacity, createdAt. Example:
+monthlyRate
+ * @queryParam page integer The page number. Example: 1
  */
  public function index(RoomFilter $filters)
  {

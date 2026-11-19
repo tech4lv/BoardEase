@@ -1,7 +1,5 @@
 <?php
-
 namespace App\Http\Controllers\Api\V1;
-
 use App\Http\Filters\V1\BookingFilter;
 use App\Http\Requests\Api\V1\ReplaceBookingRequest;
 use App\Http\Requests\Api\V1\StoreBookingRequest;
@@ -10,29 +8,36 @@ use App\Http\Resources\V1\BookingResource;
 use App\Models\Booking;
 use App\Models\User;
 use App\Permissions\V1\Abilities;
-
 /**
-* Bookings that belong to one user: /api/v1/users/{user}/bookings
+* @group User Bookings
+*
+* The bookings of one user, under /users/{user}/bookings. A client may only use their own
+user id.
 */
 class UserBookingsController extends APIController
 {
  /**
+ * List the bookings of a user
+ *
  * GET /api/v1/users/{user}/bookings
  * Lists only this user's bookings. All BookingFilter parameters work here too.
+ *
+ * @queryParam status string Filter by status. Example: pending
+ * @queryParam sort string Sort by status, moveInDate, createdAt or updatedAt. Example: -
+createdAt
+ * @queryParam include string Include related data: room. Example: room
  */
  public function index(User $user, BookingFilter $filters)
  {
-    // A client may only list their own bookings: /users/{their id}/bookings
+ // A client may only list their own bookings: /users/{their id}/bookings
  if (! request()->user()->tokenCan(Abilities::ViewBooking) && request()->user()->id !==
 $user->id) {
  return $this->notAuthorized('You are not authorized to view those resources.');
  }
-
  return BookingResource::collection(
  Booking::where('user_id', $user->id)->filter($filters)->paginate()
  );
  }
-
  /**
  * POST /api/v1/users/{user}/bookings
  * Creates a booking for the user named in the URL.
@@ -83,5 +88,4 @@ $user->id) {
  }
  return $this->notAuthorized('You are not authorized to delete that resource.');
  }
- 
 }

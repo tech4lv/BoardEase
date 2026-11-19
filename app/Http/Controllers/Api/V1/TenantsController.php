@@ -5,13 +5,22 @@ use App\Http\Resources\V1\UserResource;
 use App\Models\User;
 use App\Permissions\V1\Abilities;
 /**
-* Read-only view of the users who have made bookings (the "tenants").
+* @group Tenants
+*
+* Tenant profiles. The admin may list every tenant; a client may only view their own profile.
 */
 class TenantsController extends APIController
 {
  /**
+ * List tenants
+ *
  * GET /api/v1/tenants
  * Lists only users who have at least one booking, 15 per page.
+ *
+ * @queryParam name string Filter by name. Use * as a wildcard. Example: *Juan*
+ * @queryParam email string Filter by email. Example: client@boardease.com
+ * @queryParam include string Include related data: bookings. Example: bookings
+ * @queryParam sort string Sort by name, email or createdAt. Example: name
  */
  public function index(TenantFilter $filters)
  {
