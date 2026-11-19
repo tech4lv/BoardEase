@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\BookingController;
 use App\Http\Controllers\Api\V1\RoomController;
 use App\Http\Controllers\Api\V1\TenantsController;
 use App\Http\Controllers\Api\V1\UserBookingsController;
+use App\Http\Controllers\Api\V1\UserController;
 use Illuminate\Support\Facades\Route;
 
 // Public routes: no token needed
@@ -33,6 +34,11 @@ Route::middleware('auth:api')->group(function () {
     Route::apiResource('tenants', TenantsController::class)->only(['index', 'show']);
     Route::apiResource('rooms', RoomController::class)->only(['index', 'show']);
 
+    // Users (management): list, create, show and delete use the resource routes
+ Route::apiResource('users', UserController::class)->except(['update']);
+ Route::put('users/{user}', [UserController::class, 'replace']);
+ Route::patch('users/{user}', [UserController::class, 'update']);
+
    // Bookings of one user: /users/{user}/bookings
  Route::apiResource('users.bookings', UserBookingsController::class)
  ->only(['index', 'store', 'destroy'])
@@ -42,5 +48,5 @@ Route::middleware('auth:api')->group(function () {
  ->scopeBindings();
  Route::patch('users/{user}/bookings/{booking}', [UserBookingsController::class, 'update'])
  ->scopeBindings();
- 
+
 });

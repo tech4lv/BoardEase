@@ -17,6 +17,14 @@ final class Abilities
  public const ReplaceBooking = 'booking:replace';
  public const DeleteBooking = 'booking:delete';
  public const DeleteOwnBooking = 'booking:own:delete';
+
+ // User management abilities (admin only)
+ public const ViewUser = 'user:view';
+ public const CreateUser = 'user:create';
+ public const UpdateUser = 'user:update';
+ public const ReplaceUser = 'user:replace';
+ public const DeleteUser = 'user:delete';
+
  /**
  * Returns the list of abilities a user receives. The list is written into the
  * JWT at login, so the policies can read it without querying the database.
@@ -31,6 +39,11 @@ final class Abilities
  self::UpdateBooking,
  self::ReplaceBooking,
  self::DeleteBooking,
+ self::ViewUser,
+ self::CreateUser,
+ self::UpdateUser,
+ self::ReplaceUser,
+ self::DeleteUser,
  ];
  }
  // Clients (tenants) may only act on their own bookings
