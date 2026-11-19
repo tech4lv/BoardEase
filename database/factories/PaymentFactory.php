@@ -18,7 +18,7 @@ class PaymentFactory extends Factory
  'method' => $method,
  'reference_number' => $method === 'cash' ? null : strtoupper(fake()->bothify('??
 ########')),
- 'paid_on' => fake()->dateTimeBetween('-3 months', 'now')->format('Y-md'),
+ 'paid_on' => fake()->dateTimeBetween('-3 months', 'now')->format('Y-m-d'),
  'status' => fake()->randomElement(['pending', 'verified', 'rejected']),
  ];
  }
