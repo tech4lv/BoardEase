@@ -28,11 +28,19 @@ class DatabaseSeeder extends Seeder
  'password' => bcrypt('password'),
  'is_admin' => true,
  ]);
- // A known client (tenant) account for testing
- User::create([
+
+ 
+ // A known client (tenant) account for testing, with 3 bookings of their own
+ $client = User::create([
  'name' => 'Juan Dela Cruz',
  'email' => 'client@boardease.com',
  'password' => bcrypt('password'),
  ]);
+
+ Booking::factory(3)
+ ->for($client, 'tenant')
+ ->recycle($rooms)
+ ->create();
+ 
  }
 }

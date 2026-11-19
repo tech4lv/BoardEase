@@ -19,6 +19,12 @@ class StoreBookingRequest extends BaseBookingRequest
  }
  public function rules(): array
  {
+    // Where the tenant id comes from: the body on /bookings,
+ // or the URL (merged into "user" below) on /users/{user}/bookings
+ $tenantIdAttr = $this->routeIs('bookings.store')
+ ? 'data.relationships.tenant.data.id'
+ : 'user';
+
  $rules = [
  'data' => 'required|array',
  'data.attributes' => 'required|array',
@@ -26,7 +32,7 @@ class StoreBookingRequest extends BaseBookingRequest
  'data.attributes.notes' => 'required|string',
  // Optional: a new booking is "pending" when no status is sent
  'data.attributes.status' => 'sometimes|string|in:' . self::STATUSES,
- 'data.relationships.tenant.data.id' => 'required|integer|exists:users,id',
+ $tenantIdAttr => 'required|integer|exists:users,id',
  // Only rooms whose status is "available" can be booked
  'data.relationships.room.data.id' => [
  'required',
@@ -39,10 +45,22 @@ class StoreBookingRequest extends BaseBookingRequest
  // and cannot choose the status: a new booking always starts as "pending".
  $user = $this->user();
  if ($user->tokenCan(Abilities::CreateOwnBooking)) {
- $rules['data.relationships.tenant.data.id'] .= '|size:' . $user->id;
+ $rules[$tenantIdAttr] .= '|size:' . $user->id;
  $rules['data.attributes.status'] = 'sometimes|string|in:pending';
  }
  return $rules;
 
+ }
+ /**
+ * Runs before validation. On /users/{user}/bookings the tenant id is in the URL,
+ * so we copy it into a "user" field that the rules above can validate.
+ */
+ protected function prepareForValidation(): void
+ {
+ if ($this->routeIs('users.bookings.store')) {
+ $this->merge([
+ 'user' => $this->route('user')->getKey(),
+ ]);
+ }
  }
 }
