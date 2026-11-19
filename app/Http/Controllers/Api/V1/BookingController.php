@@ -8,6 +8,7 @@ use App\Http\Requests\Api\V1\StoreBookingRequest;
 use App\Http\Requests\Api\V1\UpdateBookingRequest;
 use App\Http\Resources\V1\BookingResource;
 use App\Models\Booking;
+use App\Permissions\V1\Abilities;
 
 class BookingController extends APIController
 {
@@ -18,9 +19,13 @@ class BookingController extends APIController
 
     public function index(BookingFilter $filters)
     {
-        return BookingResource::collection(
-            Booking::filter($filters)->paginate()
-        );
+       $query = Booking::filter($filters);
+ // Clients without the broad view ability only see their own bookings
+ if (! request()->user()->tokenCan(Abilities::ViewBooking)) {
+ $query->where('user_id', request()->user()->id);
+ }
+ return BookingResource::collection($query->paginate());
+
     }
 
     /**
@@ -46,6 +51,11 @@ class BookingController extends APIController
  */
  public function show(Booking $booking)
  {
+    // Ask BookingPolicy::view(): the admin sees any booking, a client only their own
+ if (! $this->isAble('view', $booking)) {
+ return $this->notAuthorized('You are not authorized to view that resource.');
+ }
+ 
     if ($this->include('tenant')) {
         $booking->load('tenant');
     }

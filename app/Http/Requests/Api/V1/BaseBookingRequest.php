@@ -39,8 +39,8 @@ class BaseBookingRequest extends FormRequest
  public function messages(): array
  {
  return [
- 'data.attributes.status.in' => 'The data.attributes.status value is invalid.
-Please use pending, approved, rejected or cancelled.',
+ 'data.attributes.status.in' => 'The data.attributes.status value is invalid or not
+allowed for your account.',
  'data.relationships.room.data.id.exists' => 'The selected room does not exist or
 is not available.',
  ];

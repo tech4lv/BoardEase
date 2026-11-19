@@ -10,6 +10,22 @@ use App\Permissions\V1\Abilities;
 */
 class BookingPolicy
 {
+    /**
+ * May this user see this booking?
+ */
+ public function view(User $user, Booking $booking): bool
+ {
+ // Broad ability (admin): any booking
+ if ($user->tokenCan(Abilities::ViewBooking)) {
+ return true;
+ }
+ // "Own" ability (client): only a booking the user owns
+ if ($user->tokenCan(Abilities::ViewOwnBooking)) {
+ return $user->id === $booking->user_id;
+ }
+ return false;
+ }
+ 
  /**
  * May this user create a booking? Needs the broad or the "own" create ability.
  */

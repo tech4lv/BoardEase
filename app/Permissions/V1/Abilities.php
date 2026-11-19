@@ -8,6 +8,8 @@ use App\Models\User;
 final class Abilities
 {
  // Booking abilities
+ public const ViewBooking = 'booking:view';
+ public const ViewOwnBooking = 'booking:own:view';
  public const CreateBooking = 'booking:create';
  public const CreateOwnBooking = 'booking:own:create';
  public const UpdateBooking = 'booking:update';
@@ -24,6 +26,7 @@ final class Abilities
  // The admin may act on any booking
  if ($user->is_admin) {
  return [
+ self::ViewBooking,
  self::CreateBooking,
  self::UpdateBooking,
  self::ReplaceBooking,
@@ -32,6 +35,7 @@ final class Abilities
  }
  // Clients (tenants) may only act on their own bookings
  return [
+ self::ViewOwnBooking,
  self::CreateOwnBooking,
  self::UpdateOwnBooking,
  self::DeleteOwnBooking,
